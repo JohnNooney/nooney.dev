@@ -1,20 +1,48 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import emailjs from '@emailjs/browser';
+
+const MIN_FILL_TIME_MS = 3000;
+const RECAPTCHA_SITE_KEY = '6LfaGTUuAAAAAH55i79-4dfyqPdJ8rSRq3MLZMrk';
 
 export default function Contact() {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     message: '',
+    website: '',
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null);
+  const formLoadedAt = useRef(Date.now());
+  const captchaContainer = useRef(null);
 
-  // Initialize EmailJS
+  // Initialize EmailJS and load the reCAPTCHA script
   useEffect(() => {
     emailjs.init({
       publicKey: "l6WMltDz_y7fKLYoO", 
     });
+
+    const renderCaptcha = () => {
+      if (captchaContainer.current && !captchaContainer.current.hasChildNodes()) {
+        window.grecaptcha.render(captchaContainer.current, {
+          sitekey: RECAPTCHA_SITE_KEY,
+          theme: 'dark',
+        });
+      }
+    };
+
+    if (window.grecaptcha) {
+      renderCaptcha();
+    } else {
+      window.onloadRecaptcha = renderCaptcha;
+      if (!document.querySelector('script[src*="recaptcha/api.js"]')) {
+        const script = document.createElement('script');
+        script.src = 'https://www.google.com/recaptcha/api.js?onload=onloadRecaptcha&render=explicit';
+        script.async = true;
+        script.defer = true;
+        document.body.appendChild(script);
+      }
+    }
   }, []);
 
   const handleSubmit = async (e) => {
@@ -23,6 +51,20 @@ export default function Contact() {
     // Validate form data
     if (!formData.name || !formData.email || !formData.message) {
       setSubmitStatus('error');
+      return;
+    }
+
+    // Bot checks: honeypot field filled, or form submitted faster than a
+    // human could type it. Fake success so bots don't retry.
+    if (formData.website || Date.now() - formLoadedAt.current < MIN_FILL_TIME_MS) {
+      setFormData({ name: '', email: '', message: '', website: '' });
+      setSubmitStatus('success');
+      return;
+    }
+
+    const captchaToken = window.grecaptcha?.getResponse();
+    if (!captchaToken) {
+      setSubmitStatus('captcha');
       return;
     }
 
@@ -37,17 +79,19 @@ export default function Contact() {
         {
           from_name: formData.name,
           from_email: formData.email,
-          message: formData.message
+          message: formData.message,
+          'g-recaptcha-response': captchaToken,
         }
       );
 
       // Clear form and set success status
-      setFormData({ name: '', email: '', message: '' });
+      setFormData({ name: '', email: '', message: '', website: '' });
       setSubmitStatus('success');
     } catch (error) {
       console.error('Submission error:', error);
       setSubmitStatus('error');
     } finally {
+      window.grecaptcha?.reset();
       setIsSubmitting(false);
     }
   };
@@ -69,6 +113,17 @@ export default function Contact() {
         {/* Left: form */}
         <div className="contact-left">
           <form className="contact-form" onSubmit={handleSubmit}>
+            {/* Honeypot: invisible to humans, bots fill it */}
+            <input
+              type="text"
+              name="website"
+              value={formData.website}
+              onChange={handleChange}
+              autoComplete="off"
+              tabIndex={-1}
+              aria-hidden="true"
+              style={{ position: 'absolute', left: '-9999px', width: '1px', height: '1px', opacity: 0 }}
+            />
             <div className="form-group">
               <label htmlFor="name" className="form-label">Name</label>
               <input
@@ -78,6 +133,7 @@ export default function Contact() {
                 className="form-input"
                 value={formData.name}
                 onChange={handleChange}
+                maxLength={100}
                 required
               />
             </div>
@@ -90,6 +146,7 @@ export default function Contact() {
                 className="form-input"
                 value={formData.email}
                 onChange={handleChange}
+                maxLength={254}
                 required
               />
             </div>
@@ -102,9 +159,11 @@ export default function Contact() {
                 value={formData.message}
                 onChange={handleChange}
                 rows={5}
+                maxLength={5000}
                 required
               />
             </div>
+            <div ref={captchaContainer} />
             <button type="submit" className="btn-primary" disabled={isSubmitting}>
               {isSubmitting ? 'Sending...' : '→ Send Message'}
             </button>
@@ -117,6 +176,11 @@ export default function Contact() {
             {submitStatus === 'error' && (
               <div className="form-status error">
                 There was an error sending your message. Please try again.
+              </div>
+            )}
+            {submitStatus === 'captcha' && (
+              <div className="form-status error">
+                Please complete the CAPTCHA before sending.
               </div>
             )}
           </form>
