@@ -11,7 +11,7 @@ const skillCards = [
     icon: '◈',
     title: 'CI/CD & Automation',
     desc: 'End-to-end pipeline design from code commit to production. Expertise in building automated deployment workflows, release orchestration, and continuous delivery systems that improve reliability and velocity.',
-    pills: ['Jenkins', 'GitHub Actions', 'Shell Scripts', 'Helm Charts'],
+    pills: ['Jenkins', 'GitHub Actions', 'Shell Scripts', 'Helm Charts', 'ArgoCD'],
   },
   {
     icon: '☁',

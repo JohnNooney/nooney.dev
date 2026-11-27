@@ -22,6 +22,7 @@ const TECH_CATEGORY = {
   'CI/CD': 'accent',
   'Shell Scripts': 'accent',
   Git: 'accent',
+  ArgoCD: 'accent',
 
   // ── Cloud & Data (green) ──
   GCP: 'green',

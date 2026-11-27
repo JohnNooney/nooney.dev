@@ -2,11 +2,11 @@ import { getPillClass } from '../data/techColors';
 
 const experiences = [
   {
-    date: 'Oct 2024 — Present',
+    date: 'Oct 2024 — Sep 2026',
     role: 'Software Engineer II',
     company: 'CANDESCENT · Scotland',
-    desc: 'Key member of the Release Support team, enabling development teams to focus on feature work while ensuring smooth releases, deployments, and production issue resolution. Reduced critical post-deployment manual steps by 60% through enhanced Helm charts and Terraform configurations.',
-    pills: ['Helm', 'K8s', 'Terraform', 'GCP', 'Jenkins'],
+    desc: 'Key member of the Release Support team, enabling development teams to focus on feature work while ensuring smooth releases, deployments, and production issue resolution. Reduced critical post-deployment manual steps through a multi-environment ArgoCD deployment pipeline.',
+    pills: ['Helm', 'K8s', 'ArgoCD', 'Terraform', 'GCP', 'Jenkins'],
   },
   {
     date: 'Aug 2023 — Oct 2024',

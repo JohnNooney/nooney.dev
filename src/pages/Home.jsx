@@ -4,6 +4,7 @@ const heroTags = [
   'Kubernetes',
   'GCP / AWS',
   'Terraform',
+  'ArgoCD',
   'TypeScript / Java / C#',
   'CI/CD',
   'Docker',
