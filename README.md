@@ -1,24 +1,24 @@
 # Personal Portfolio Website
 
-A modern, responsive portfolio website built with React, Tailwind CSS, and Firebase.
+A single-page, responsive portfolio website built with React and Vite, styled with custom CSS, and hosted on Firebase Hosting.
 
 ## Features
 
 - Responsive design for all devices
-- Dark mode support
-- Animated page transitions and UI elements
-- Contact form with Firebase integration
-- SEO optimized
+- Dark-themed UI
+- Scroll-reveal animations and animated UI elements
+- Contact form via EmailJS with reCAPTCHA and honeypot spam protection
+- SEO optimized (meta tags, Open Graph, Twitter cards, JSON-LD, sitemap)
 - Automated deployment with GitHub Actions
 
 ## Tech Stack
 
-- React
-- Tailwind CSS
-- Firebase
-- Framer Motion
-- React Router
-- React Helmet
+- React 18
+- Vite
+- EmailJS (`@emailjs/browser`)
+- Google reCAPTCHA v2 (contact form)
+- Firebase Hosting
+- GitHub Actions
 
 ## Getting Started
 
@@ -33,58 +33,48 @@ A modern, responsive portfolio website built with React, Tailwind CSS, and Fireb
    npm install
    ```
 
-3. Set up Firebase:
-   - Create a new Firebase project
-   - Enable Firebase Hosting
-   - Copy your Firebase configuration to `src/firebase.js`
-
-4. Set up environment variables:
-   Create a `.env` file in the root directory and add your Firebase configuration:
-   ```
-   VITE_FIREBASE_API_KEY=your_api_key
-   VITE_FIREBASE_AUTH_DOMAIN=your_auth_domain
-   VITE_FIREBASE_PROJECT_ID=your_project_id
-   VITE_FIREBASE_STORAGE_BUCKET=your_storage_bucket
-   VITE_FIREBASE_MESSAGING_SENDER_ID=your_messaging_sender_id
-   VITE_FIREBASE_APP_ID=your_app_id
-   VITE_FIREBASE_MEASUREMENT_ID=your_measurement_id
-   ```
-
-5. Start the development server:
+3. Start the development server:
    ```bash
    npm run dev
    ```
 
-6. Build for production:
+4. Build for production:
    ```bash
    npm run build
    ```
 
-## Deployment
-
-The website is automatically deployed to Firebase Hosting when changes are pushed to the main branch. The deployment is handled by GitHub Actions.
-
-To deploy manually:
-1. Install Firebase CLI:
+5. Lint and preview the production build:
    ```bash
-   npm install -g firebase-tools
+   npm run lint
+   npm run preview
    ```
 
-2. Login to Firebase:
+No environment variables are required. The EmailJS public key, service/template
+IDs, and reCAPTCHA site key are public keys hardcoded in
+`src/pages/Contact.jsx` — the form only works with the site owner's EmailJS
+account, so fork it by replacing those values.
+
+## Deployment
+
+The site automatically deploys to Firebase Hosting when changes are pushed to
+the `main` branch (`.github/workflows/deploy.yml`). The workflow requires the
+GitHub secrets `FIREBASE_SERVICE_ACCOUNT` and `FIREBASE_PROJECT_ID`, and a
+`PRODUCTION` environment.
+
+To deploy manually:
+
+1. Install the Firebase CLI and log in (one-time):
    ```bash
+   npm install -g firebase-tools
    firebase login
    ```
 
-3. Initialize Firebase:
+2. Build and deploy:
    ```bash
-   firebase init hosting
-   ```
-
-4. Deploy:
-   ```bash
-   firebase deploy
+   npm run build
+   firebase deploy --only hosting
    ```
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+This project is licensed under the Apache License 2.0 - see the LICENSE file for details.
